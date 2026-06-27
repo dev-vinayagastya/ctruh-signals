@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ctruh · Buying Signals Radar</title>
+<style>
+:root{ color-scheme: light;
+  --bg:#f6f7fb; --card:#ffffff; --ink:#13151c; --muted:#5b6172; --line:#e7e9f2;
+  --accent:#5b5bf0; --accent-soft:#ececfe; --green:#0f8a5f; --green-soft:#e3f6ee;
+  --amber:#b9770a; --amber-soft:#fdf1dc; --india:#e8703a; --usa:#2563eb; --uae:#0f8a5f;
+  --chip:#f0f1f7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 18px 60px;}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;justify-content:space-between;margin-bottom:6px}
+h1{font-size:22px;margin:0;letter-spacing:-.3px}
+.sub{color:var(--muted);font-size:13px;margin-top:3px}
+.updated{font-size:12px;color:var(--muted);background:var(--card);border:1px solid var(--line);padding:6px 10px;border-radius:8px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:108px}
+.stat b{font-size:22px;display:block;letter-spacing:-.5px}
+.stat span{font-size:12px;color:var(--muted)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 6px}
+.controls input[type=search]{flex:1;min-width:200px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-size:14px}
+.group{display:flex;gap:6px;flex-wrap:wrap}
+.chip{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--muted);padding:6px 11px;border-radius:20px;font-size:12.5px;user-select:none;transition:.12s}
+.chip:hover{border-color:#c9cce0}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.count{color:var(--muted);font-size:12.5px;margin:10px 2px 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(20,20,40,.03)}
+.card .row1{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
+.title{font-size:16.5px;font-weight:650;margin:0;letter-spacing:-.2px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+.tag{font-size:11.5px;padding:3px 9px;border-radius:6px;background:var(--chip);color:var(--muted);font-weight:600;letter-spacing:.2px}
+.tag.region{color:#fff}
+.tag.India{background:var(--india)} .tag.USA{background:var(--usa)} .tag.UAE{background:var(--uae)}
+.tag.fitHigh{background:var(--green-soft);color:var(--green)}
+.tag.fitMedium{background:var(--amber-soft);color:var(--amber)}
+.summary{color:#2c2f3a;margin:10px 0 0;font-size:14px}
+.src{font-size:12.5px;margin-top:8px}
+.src a{color:var(--accent);text-decoration:none}
+.src a:hover{text-decoration:underline}
+.toggle{margin-top:12px;cursor:pointer;color:var(--accent);font-weight:600;font-size:13px;user-select:none;display:inline-flex;align-items:center;gap:5px}
+.detail{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.detail.open{display:block}
+.detail h4{margin:14px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.detail h4:first-child{margin-top:0}
+.detail p{margin:0 0 4px}
+.persona{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.persona span{background:var(--accent-soft);color:var(--accent);font-size:12px;padding:3px 9px;border-radius:6px;font-weight:600}
+.outreach{position:relative;background:#fbfbfe;border:1px solid var(--line);border-radius:10px;padding:12px 12px 10px;font-size:13.5px;white-space:pre-wrap;margin-top:4px;color:#2c2f3a}
+.copy{position:absolute;top:8px;right:8px;font-size:11.5px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 9px;cursor:pointer;color:var(--muted)}
+.copy:hover{border-color:var(--accent);color:var(--accent)}
+footer{color:var(--muted);font-size:12px;margin-top:26px;line-height:1.6}
+.empty{text-align:center;color:var(--muted);padding:40px;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Ctruh · Buying Signals Radar</h1>
+      <div class="sub">Funding · product/market launches · AR-3D-XR hiring &amp; RFPs across India, USA &amp; UAE — mapped to immersive-commerce opportunities.</div>
+    </div>
+    <div class="updated">Last refreshed: <b id="updated">—</b><br>Auto-refresh: every 6 hours</div>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="controls">
+    <input type="search" id="q" placeholder="Search company, sector, keyword…">
+  </div>
+  <div class="controls">
+    <div class="group" id="fRegion"></div>
+    <div class="group" id="fType"></div>
+    <div class="group" id="fFit"></div>
+  </div>
+
+  <div class="count" id="count"></div>
+  <div id="list"></div>
+  <div class="empty" id="empty">No signals match these filters.</div>
+
+  <footer>
+    Each card maps a real, sourced market event to a concrete Ctruh play (Commverse Studio / VersaAI / browser-native 3D engine), an ICP, and a ready outreach draft. Drafts are starting points — verify names, role and recency before sending. Giant-enterprise launches (Best Buy, Walmart) are included as <i>market signals</i>: use them to justify the category to comparable mid-market retailers in India &amp; UAE rather than as direct prospects.<br>
+    <span id="gen"></span>
+  </footer>
+</div>
+
+<script>
+// ===== DATA: refreshed by the scheduled task every 6h =====
+const META = { updated: "2026-06-27 (initial seed)", generated: "First build — 9 signals" };
+const SIGNALS = [
+{
+  company:"GIVA", region:"India", vertical:"Retail · Jewellery", type:"Funding", fit:"High",
+  date:"Series C — ₹530 Cr (~$61.5M), led by Creaegis",
+  summary:"D2C fine-jewellery brand raised one of the largest pure-D2C rounds, explicitly deploying capital into offline store expansion, omnichannel, supply-chain and technology infrastructure, plus a push into lab-grown diamonds.",
+  url:"https://inc42.com/datalab/fashion-furniture-brands-grab-the-vc-limelight-in-india-d2c-space/",
+  opp:"Fresh tech-infra + omnichannel budget is the textbook trigger. Ctruh can deliver browser-native AR try-on for rings/necklaces/earrings (no app), 3D 360° product viewers on PDPs to cut returns, and digital-twin 'flagship' experiences for the new stores — all built no-code in Commverse Studio, with VersaAI turning the existing product catalogue into 3D assets in minutes.",
+  personas:["Head of D2C / E-commerce","VP Retail Technology","CMO / Brand Head"],
+  outreach:"Subject: Turning GIVA's new store + tech budget into a try-before-you-buy edge\n\nHi {{First name}},\n\nCongrats on the Series C — saw the capital is going into omnichannel and tech infrastructure. That's exactly the moment immersive product experiences pay off: jewellery has high consideration and high returns, and AR try-on plus 3D viewers consistently lift conversion and cut returns.\n\nCtruh's browser-native engine lets shoppers try on a ring or necklace from any phone — no app, no SDK — and our VersaAI layer can turn your existing catalogue into 3D assets in minutes, not weeks. We could stand up a live pilot on a few hero SKUs in under two weeks.\n\nWorth a 20-min look at what it could do for GIVA's PDPs and the new flagships?\n\n— {{Your name}}, Ctruh"
+},
+{
+  company:"Snitch", region:"India", vertical:"Retail · Fashion", type:"Funding", fit:"High",
+  date:"Series B — up to $40M, led by 360 ONE Asset",
+  summary:"Fast-fashion men's D2C brand raised a large Series B to fund aggressive omnichannel and offline retail expansion alongside its online business.",
+  url:"https://www.entrepreneur.com/en-in/news-and-trends/these-8-d2c-brands-dominated-vc-funding-in-2025/501443",
+  opp:"Rapid SKU velocity + omnichannel push = strong fit for virtual try-on and 3D lookbooks. Ctruh can power web AR try-on, immersive seasonal 'drops', and digital-twin store launches that double as marketing moments — produced no-code so the merchandising team ships them without a dev cycle.",
+  personas:["Founder / CEO (Siddharth Dungarwal)","Head of Digital / Growth","Creative / Brand Director"],
+  outreach:"Subject: Immersive 'drops' for Snitch — web AR, no app\n\nHi {{First name}},\n\nWith the new round funding omnichannel, immersive experiences are a cheap way to make every drop feel like an event. Ctruh runs AR try-on and 3D lookbooks straight in the browser — customers tap a link, see the fit, share it. No app install, no agency build cycle: your team assembles it no-code and VersaAI generates the 3D from your product shots.\n\nCould show you a Snitch-branded mock of a drop experience this week — open to it?\n\n— {{Your name}}, Ctruh"
+},
+{
+  company:"Revive Home", region:"India", vertical:"Retail · Furniture / Décor", type:"Product / market launch", fit:"High",
+  date:"Phygital expansion to Kolkata, Mumbai & Bengaluru by mid-2026",
+  summary:"D2C home brand announced a brick-and-mortar + 'phygital' expansion targeting a ₹100 Cr revenue run-rate, opening multi-brand-chain and own presence across three metros.",
+  url:"https://www.indianretailer.com/d2c-new-commerce",
+  opp:"Furniture is the highest-intent AR use case: 'view it in your room' and 3D configurators measurably lift purchase confidence. As Revive goes phygital, Ctruh can power in-store digital twins / endless-aisle kiosks and on-site web AR placement — one no-code build serving both channels.",
+  personas:["Founder / CEO","Head of Retail Expansion","Head of E-commerce"],
+  outreach:"Subject: 'View in your room' for Revive's phygital rollout\n\nHi {{First name}},\n\nAs you open in Kolkata, Mumbai and Bengaluru, the same 3D assets can do double duty — web AR so online shoppers place a piece in their room, and an endless-aisle digital twin in store so a small showroom shows the full range.\n\nCtruh builds both no-code from your product catalogue (VersaAI generates the 3D), running in any browser. Happy to mock up one collection so you can see it in-room. 15 minutes?\n\n— {{Your name}}, Ctruh"
+},
+{
+  company:"Salty", region:"India", vertical:"Retail · Accessories", type:"Funding", fit:"High",
+  date:"Funding round — ₹30.1 Cr",
+  summary:"D2C accessories brand raised growth capital to scale its jewellery and accessories line across online and offline channels.",
+  url:"https://www.indianretailer.com/news/d2c-accessories-brand-salty-raises-rs-301-cr-funding-round",
+  opp:"Accessories and demi-fine jewellery are ideal for web AR try-on (earrings, sunglasses, watches). Ctruh can add tap-to-try-on to the existing store and generate the 3D catalogue with VersaAI — a low-lift way to convert the new growth budget into measurable PDP conversion lift.",
+  personas:["Founder / CMO","Head of Growth / Performance","E-commerce Lead"],
+  outreach:"Subject: Tap-to-try-on for Salty's accessories line\n\nHi {{First name}},\n\nWith the new raise behind growth, web AR try-on is one of the fastest conversion levers for accessories — shoppers try earrings or shades from their phone, no app. Ctruh generates the 3D from your existing product images and drops a try-on button onto your PDPs.\n\nCan I send a quick live demo on a couple of your SKUs?\n\n— {{Your name}}, Ctruh"
+},
+{
+  company:"DecorTwist", region:"India", vertical:"Retail · Home Décor", type:"Funding", fit:"Medium",
+  date:"Seed — $200K to expand D2C home-décor",
+  summary:"Home-décor D2C brand raised early capital to widen its catalogue and D2C presence.",
+  url:"https://www.bwdisrupt.com/article/decortwist-raises-200k-to-expand-d2c-home-d-cor-offerings-574336",
+  opp:"Early-stage but high-fit: décor benefits directly from 3D product viewers and 'place-in-room' AR. Ctruh's no-code, pay-as-you-grow model fits a lean team that can't fund a custom 3D build — a fast way to differentiate PDPs as the catalogue expands.",
+  personas:["Founder","Head of E-commerce / Marketing"],
+  outreach:"Subject: 3D + in-room AR as DecorTwist's catalogue grows\n\nHi {{First name}},\n\nCongrats on the raise. For décor, letting shoppers rotate a product in 3D and place it in their room is a real conversion edge — and with Ctruh it doesn't need a dev team or a big budget. VersaAI turns your product photos into 3D; you publish a try-on link, no app needed.\n\nWant a 10-minute look on one of your bestsellers?\n\n— {{Your name}}, Ctruh"
+},
+{
+  company:"Dubai PropTech Hub (Binghatti · Sobha · Majid Al Futtaim · Union Properties)", region:"UAE", vertical:"Real Estate", type:"Product / market launch", fit:"High",
+  date:"AED 4.5B hub; immersive tours cutting sales cycles ~38%",
+  summary:"Dubai launched the region's first PropTech Hub with leading developers as founding members, backed by government innovation funds. Immersive 360° / 3D / AR property tours (with QR verification) are being credited with materially faster sales cycles for international buyers.",
+  url:"https://dubailand.gov.ae/en/news-media/dubai-hosts-proptech-connect-2026-the-worlds-largest-conference-and-exhibition-for-real-estate-technology/",
+  opp:"This is squarely Ctruh's UAE-2026 launch thesis. Developers need browser-native digital twins of off-plan projects that international buyers can walk through from any device — no app, runs at 4K-16K. Ctruh can deliver immersive show-units, sales-gallery kiosks and shareable web tours, no-code, far cheaper than bespoke Unreal builds.",
+  personas:["Developer Head of Digital / Marketing","Sales & Experience Director","PropTech Hub partnerships lead"],
+  outreach:"Subject: Browser-native walkthroughs for off-plan — no app, any device\n\nHi {{First name}},\n\nWith immersive tours now cutting sales cycles for overseas buyers, the bottleneck is production cost and the app-install friction. Ctruh renders high-fidelity 3D walkthroughs of off-plan units directly in the browser — a buyer in London or Mumbai opens a link and walks the unit at up to 16K, no download.\n\nWe're expanding in the UAE this year and would love to build one show-unit for {{Developer}} as a proof point. Open to a short call?\n\n— {{Your name}}, Ctruh"
+},
+{
+  company:"PropTech Connect 2026 / Future PropTech Summit (Dubai)", region:"UAE", vertical:"Real Estate · Event", type:"Product / market launch", fit:"High",
+  date:"Dubai hosting the world's largest PropTech expo, 2026",
+  summary:"Dubai is positioning as the global PropTech capital, hosting flagship conferences that convene developers, investors and property-tech vendors around AI, immersive visualisation and tokenisation.",
+  url:"https://futureproptechsummit.com/",
+  opp:"A concentrated demand pool for Ctruh's UAE launch: exhibit or partner to put browser-native property digital twins in front of every major regional developer at once. Strong top-of-funnel + credibility-building moment that aligns perfectly with the 2026 market-entry plan.",
+  personas:["Event partnerships / sponsorship lead","Founder/CEO (Ctruh-side, to attend)","Developer marketing heads attending"],
+  outreach:"Subject: Ctruh at Dubai's PropTech stage — immersive tours, in-browser\n\nHi {{First name}},\n\nWe're a browser-native 3D engine launching in the UAE this year, built for exactly the immersive property experiences the summit is spotlighting. We'd like to explore a demo slot / partnership so regional developers can see off-plan walkthroughs running live with no app.\n\nCould you share options for getting Ctruh in front of the developer audience?\n\n— {{Your name}}, Ctruh"
+},
+{
+  company:"Best Buy × Meta — 'Meta Lab @ Best Buy'", region:"USA", vertical:"Retail · Electronics", type:"Product / market launch", fit:"Medium",
+  date:"50+ immersive in-store labs rolling out from June 2026",
+  summary:"Best Buy and Meta are opening 900 sq-ft immersive spaces in 50+ US stores with smart mirrors, virtual frame try-on and hands-on AI-glasses/VR demos — citing that >50% of customers want to experience the devices before buying.",
+  url:"https://www.retailtouchpoints.com/news/best-buy-and-meta-team-up-on-immersive-in-store-experience-for-ai-glasses-and-vr/619880/",
+  opp:"Market signal, not a direct prospect: validates that smart-mirror / virtual try-on is now mainstream retail. Use it as proof when pitching comparable large-format and electronics retailers in India & UAE — Ctruh delivers the same try-on, in the browser and online, without the 900 sq-ft buildout.",
+  personas:["(Analogue targets) Regional electronics / large-format retail CX leads","Retail innovation / digital heads in India & UAE"],
+  outreach:"Subject: The Best Buy × Meta playbook — without the in-store buildout\n\nHi {{First name}},\n\nBest Buy is putting smart mirrors and virtual try-on into 50+ stores because most buyers want to experience a product first. You can give your customers the same — online and in any browser — without a physical buildout. Ctruh runs virtual try-on and 3D product demos no-code, generated from your catalogue.\n\nWorth 15 minutes to see how it maps to {{Company}}?\n\n— {{Your name}}, Ctruh"
+},
+{
+  company:"Walmart 'Realm'", region:"USA", vertical:"Retail", type:"Product / market launch", fit:"Medium",
+  date:"Immersive virtual-store experience launched",
+  summary:"Walmart launched 'Realm', an immersive, themed virtual shopping experience blending 3D environments with shoppable products — a major mainstream validation of immersive commerce.",
+  url:"https://www.retaildive.com/news/walmart-realm-immersive-virtual-store/717218/",
+  opp:"Market signal for category-justification. Reference it to show mid-market retailers and brands in Ctruh's regions that immersive, themed storefronts drive engagement — and that Ctruh makes them buildable no-code in the browser at a fraction of a custom build.",
+  personas:["(Analogue targets) Brand e-commerce & innovation leads","Marketing heads planning seasonal campaigns"],
+  outreach:"Subject: A 'Realm'-style immersive store — buildable by your team\n\nHi {{First name}},\n\nWalmart's immersive 'Realm' store shows where engagement-led commerce is heading. The good news: you don't need Walmart's budget. Ctruh lets your team build a themed, shoppable 3D storefront no-code, running in any browser — ideal for a seasonal campaign or product launch.\n\nCould I show you a quick concept for {{Company}}?\n\n— {{Your name}}, Ctruh"
+}
+];
+// ===== END DATA =====
+
+const el = s => document.querySelector(s);
+const state = { region:"All", type:"All", fit:"All", q:"" };
+
+el("#updated").textContent = META.updated;
+el("#gen").textContent = "Build note: " + META.generated;
+
+function uniq(key){ return ["All", ...Array.from(new Set(SIGNALS.map(s=>s[key])))]; }
+
+function chipBar(containerId, key){
+  const c = el(containerId); c.innerHTML="";
+  uniq(key).forEach(v=>{
+    const d=document.createElement("div");
+    d.className="chip"+(state[key]===v?" on":"");
+    d.textContent=v;
+    d.onclick=()=>{ state[key]=v; render(); };
+    c.appendChild(d);
+  });
+}
+
+function stats(){
+  const c=el("#stats");
+  const by = k => SIGNALS.filter(s=>s.region===k).length;
+  const f = SIGNALS.filter(s=>s.fit==="High").length;
+  c.innerHTML = `
+   <div class="stat"><b>${SIGNALS.length}</b><span>Live signals</span></div>
+   <div class="stat"><b>${by("India")}</b><span>India</span></div>
+   <div class="stat"><b>${by("USA")}</b><span>USA</span></div>
+   <div class="stat"><b>${by("UAE")}</b><span>UAE</span></div>
+   <div class="stat"><b>${f}</b><span>High-fit</span></div>`;
+}
+
+function match(s){
+  if(state.region!=="All" && s.region!==state.region) return false;
+  if(state.type!=="All" && s.type!==state.type) return false;
+  if(state.fit!=="All" && s.fit!==state.fit) return false;
+  if(state.q){ const q=state.q.toLowerCase();
+    if(!(s.company+s.vertical+s.summary+s.opp).toLowerCase().includes(q)) return false; }
+  return true;
+}
+
+function render(){
+  chipBar("#fRegion","region"); chipBar("#fType","type"); chipBar("#fFit","fit");
+  const rows = SIGNALS.map((s,i)=>({s,i})).filter(o=>match(o.s))
+    .sort((a,b)=> (a.s.fit==="High"?0:1)-(b.s.fit==="High"?0:1));
+  const list=el("#list"); list.innerHTML="";
+  el("#count").textContent = rows.length+" of "+SIGNALS.length+" signals";
+  el("#empty").style.display = rows.length? "none":"block";
+  rows.forEach(({s,i})=>{
+    const card=document.createElement("div"); card.className="card";
+    card.innerHTML=`
+      <div class="row1"><h3 class="title">${s.company}</h3></div>
+      <div class="tags">
+        <span class="tag region ${s.region}">${s.region}</span>
+        <span class="tag">${s.vertical}</span>
+        <span class="tag">${s.type}</span>
+        <span class="tag fit${s.fit}">${s.fit} fit</span>
+      </div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:6px"><b>${s.date}</b></div>
+      <p class="summary">${s.summary}</p>
+      <div class="src">Source: <a href="${s.url}" target="_blank" rel="noopener">${new URL(s.url).hostname.replace('www.','')}</a></div>
+      <div class="toggle" data-i="${i}">▸ Opportunity, ICP &amp; outreach draft</div>
+      <div class="detail" id="d${i}">
+        <h4>Why it's an opportunity for Ctruh</h4><p>${s.opp}</p>
+        <h4>ICP / who to reach</h4><div class="persona">${s.personas.map(p=>`<span>${p}</span>`).join("")}</div>
+        <h4>Draft outreach</h4>
+        <div class="outreach"><button class="copy" data-i="${i}">Copy</button>${s.outreach}</div>
+      </div>`;
+    list.appendChild(card);
+  });
+  list.querySelectorAll(".toggle").forEach(t=>t.onclick=()=>{
+    const d=el("#d"+t.dataset.i); const open=d.classList.toggle("open");
+    t.innerHTML=(open?"▾":"▸")+" Opportunity, ICP &amp; outreach draft";
+  });
+  list.querySelectorAll(".copy").forEach(b=>b.onclick=()=>{
+    navigator.clipboard.writeText(SIGNALS[b.dataset.i].outreach).then(()=>{b.textContent="Copied ✓";setTimeout(()=>b.textContent="Copy",1500);});
+  });
+}
+
+el("#q").oninput = e => { state.q=e.target.value; render(); };
+stats(); render();
+</script>
+</body>
+</html>
